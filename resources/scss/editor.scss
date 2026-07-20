@@ -1,0 +1,132 @@
+/**
+ * Editor styles for A11y Shield.
+ */
+
+.a11y-shield-sidebar-panel {
+	.a11y-shield-status-box {
+		padding: 12px;
+		border-radius: 6px;
+		margin-bottom: 15px;
+		font-weight: 500;
+		font-size: 13px;
+
+		&.status-pass {
+			background-color: #ecfdf5;
+			border: 1px solid #10b981;
+			color: #065f46;
+		}
+
+		&.status-fail {
+			background-color: #fef2f2;
+			border: 1px solid #ef4444;
+			color: #991b1b;
+		}
+
+		&.status-warning {
+			background-color: #fffbeb;
+			border: 1px solid #f59e0b;
+			color: #92400e;
+		}
+	}
+
+	.a11y-shield-violation-list {
+		margin: 10px 0;
+		padding: 0;
+		list-style: none;
+
+		.a11y-shield-violation-item {
+			margin-bottom: 8px;
+			font-size: 13px;
+			color: inherit;
+
+			details {
+				width: 100%;
+
+				summary {
+					cursor: pointer;
+					font-weight: 600;
+					outline: none;
+					user-select: none;
+					padding: 4px 0;
+					display: list-item;
+
+					&:hover {
+						opacity: 0.8;
+					}
+				}
+			}
+
+			.a11y-shield-violation-body {
+				padding: 8px 0 8px 12px;
+				margin-top: 4px;
+				border-left: 2px solid currentColor;
+				border-left-color: rgba(0, 0, 0, 0.15);
+				
+				.a11y-shield-violation-description {
+					font-size: 11px;
+					margin: 0 0 8px 0;
+					opacity: 0.8;
+					font-style: italic;
+				}
+
+				.a11y-shield-node-list {
+					margin: 0;
+					padding: 0;
+					list-style: none;
+
+					.a11y-shield-node-item {
+						margin-bottom: 8px;
+						padding-bottom: 8px;
+						border-bottom: 1px dashed rgba(0, 0, 0, 0.15);
+
+						&:last-child {
+							margin-bottom: 0;
+							padding-bottom: 0;
+							border-bottom: none;
+						}
+
+						.a11y-shield-node-failure {
+							font-size: 11px;
+							font-weight: 600;
+							margin-bottom: 4px;
+							word-break: break-word;
+						}
+
+						.a11y-shield-node-html {
+							margin: 4px 0 0 0;
+							padding: 6px;
+							background: #0f172a;
+							color: #f8fafc;
+							border-radius: 4px;
+							font-family: monospace;
+							font-size: 10px;
+							overflow-x: auto;
+							white-space: pre-wrap;
+							word-break: break-all;
+
+							code {
+								font-family: inherit;
+								background: none;
+								padding: 0;
+								color: inherit;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	.a11y-shield-checklist-title {
+		margin: 15px 0 8px 0;
+		font-weight: 600;
+		font-size: 13px;
+		color: #1e293b;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+	}
+
+	.components-checkbox-control {
+		margin-bottom: 8px;
+	}
+}

@@ -1,0 +1,18 @@
+{
+  "name": "a11y-shield",
+  "version": "0.1.0",
+  "description": "Gutenberg accessibility shield and temporal block scheduling plugin.",
+  "main": "build/index.js",
+  "scripts": {
+    "build": "wp-scripts build",
+    "start": "wp-scripts start",
+    "format": "wp-scripts format",
+    "lint:css": "wp-scripts lint-style",
+    "lint:js": "wp-scripts lint-js",
+    "test:js": "wp-scripts test-unit-js"
+  },
+  "devDependencies": {
+    "@wordpress/scripts": "^26.0.0",
+    "axe-core": "^4.8.0"
+  }
+}
