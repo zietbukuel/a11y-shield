@@ -1,6 +1,6 @@
 # A11y Shield
 
-A11y Shield is a lightweight, Gutenberg-compatible WordPress plugin designed to prevent the publication of inaccessible web content. It integrates real-time accessibility auditing into WordPress Gutenberg blocks using an `axe-core` enforcement gate. In addition, it provides client-side temporal micro-scheduling for individual blocks, allowing you to set start and end visibility windows.
+A11y Shield is a lightweight, Gutenberg-compatible WordPress plugin designed to help identify and resolve accessibility issues. It integrates real-time accessibility auditing into WordPress Gutenberg blocks using `axe-core`. In addition, it provides client-side temporal micro-scheduling for individual blocks, allowing you to set start and end visibility windows.
 
 ***
 
@@ -16,10 +16,8 @@ A11y Shield is a lightweight, Gutenberg-compatible WordPress plugin designed to 
 
 ## Key Features
 
-1. **Real-Time Accessibility Auditor**: Bundles `axe-core` in the Gutenberg block editor workspace to flag contrast violations, missing alt attributes, and invalid document heading hierarchies.
-2. **Post Publishing Interceptor**: Administrators can configure enforcement levels to either show soft warning banners or physically lock the Gutenberg "Publish" action when accessibility violations remain unresolved.
-3. **Temporal Micro-Scheduling**: Content creators can define start and end visibility date/time windows for any block. Scheduled blocks are rendered to the DOM and processed on the fly using a highly optimized, client-side vanilla JavaScript engine that adjusts for client clock skew against server timestamps.
-4. **Manual Accessibility Audits**: Renders a custom sidebar checklist in Gutenberg to remind content editors of subjective compliance reviews (e.g. keyboard navigation tab order, reading sequence logic, alt text quality).
+1. **Real-Time Accessibility Auditor**: Integrates `axe-core` in the Gutenberg block editor. The scanner posts raw block content to the server in real-time, processes it using WordPress's native block rendering engine, and runs audits on the clean, static HTML representation. This avoids dynamic Gutenberg canvas DOM interference and natively flags contrast violations, missing alt attributes, heading hierarchy skips, empty/unlabeled links, unlabeled buttons, missing table headers, and duplicate ID attributes.
+2. **Temporal Micro-Scheduling**: Content creators can define start and end visibility date/time windows for any block. Scheduled blocks are rendered to the DOM and processed on the fly using a highly optimized, client-side vanilla JavaScript engine that adjusts for client clock skew against server timestamps.
 
 ---
 
@@ -112,19 +110,3 @@ Run the testing and linting suites directly inside your terminal:
   ```bash
   composer lint:phpstan
   ```
-
----
-
-## Manual Accessibility Audits
-
-Automatic scanners (like `axe-core`) can only detect roughly 30% to 40% of standard accessibility issues. Many vital accessibility criteria (such as reading flow, keyboard navigation, and descriptive text quality) are subjective and require manual human confirmation.
-
-A11y Shield provides a **Manual Checks** sidebar panel where content editors must self-certify three criteria:
-1. **Read layout is logical**: Confirming the page's screen reader reading hierarchy matches the visual flow of content.
-2. **Keyboard tab order is clean**: Confirming interactive elements can be focused sequentially via the `Tab` key without getting stuck (no keyboard traps).
-3. **Image alt text is descriptive**: Confirming image alternative texts are descriptive and meaningful (e.g., `"A11y Shield Logo"`) rather than automated filenames (e.g., `"screenshot_2026_07.png"`).
-
-### Lock Enforcement Integration
-If the plugin is configured with the **Enforce (Lock Publishing)** level:
-* Publishing and saving the post will remain physically locked in the block editor until **all three manual checklist items** are checked.
-* This ensures that editors actively complete manual reviews before publishing content.

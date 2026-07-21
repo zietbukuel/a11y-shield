@@ -51,18 +51,8 @@ class Assets {
 		$asset_path = plugin_dir_path( dirname( __DIR__ ) ) . 'build/editor.asset.php';
 		$asset_file = file_exists( $asset_path ) ? include $asset_path : array();
 
-		// Enqueue standalone axe JS first.
-		wp_enqueue_script(
-			'a11y-shield-axe',
-			plugins_url( 'build/axe.js', dirname( __DIR__ ) ),
-			array(),
-			'1.0.0',
-			true
-		);
-
 		// Enqueue editor JS.
-		$dependencies   = $asset_file['dependencies'] ?? array( 'wp-blocks', 'wp-element', 'wp-components', 'wp-editor', 'wp-edit-post', 'wp-plugins', 'wp-data', 'wp-hooks', 'wp-i18n' );
-		$dependencies[] = 'a11y-shield-axe';
+		$dependencies = $asset_file['dependencies'] ?? array( 'wp-blocks', 'wp-element', 'wp-components', 'wp-editor', 'wp-edit-post', 'wp-plugins', 'wp-data', 'wp-hooks', 'wp-i18n' );
 
 		wp_enqueue_script(
 			'a11y-shield-editor',
@@ -85,17 +75,8 @@ class Assets {
 			'a11y-shield-editor',
 			'a11yShieldEditorData',
 			array(
-				'enforcementLevel' => get_option( 'a11y_shield_enforcement_level', 'warning' ),
-				'rules'            => get_option(
-					'a11y_shield_rules',
-					array(
-						'color-contrast' => 1,
-						'image-alt'      => 1,
-						'heading-order'  => 1,
-					)
-				),
-				'supportedBlocks'  => apply_filters( 'a11y_shield_supported_blocks', array() ),
-				'axeUrl'           => plugins_url( 'build/axe.js', dirname( __DIR__ ) ),
+				'rules'           => \A11yShield\Admin\Settings::get_rules(),
+				'supportedBlocks' => apply_filters( 'a11y_shield_supported_blocks', array() ),
 			)
 		);
 	}

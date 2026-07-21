@@ -15,16 +15,6 @@ class Settings {
 	public function register_settings() {
 		register_setting(
 			'a11y_shield_options',
-			'a11y_shield_enforcement_level',
-			array(
-				'type'              => 'string',
-				'default'           => 'warning',
-				'sanitize_callback' => array( $this, 'sanitize_enforcement_level' ),
-			)
-		);
-
-		register_setting(
-			'a11y_shield_options',
 			'a11y_shield_rules',
 			array(
 				'type'              => 'array',
@@ -32,6 +22,10 @@ class Settings {
 					'color-contrast' => 1,
 					'image-alt'      => 1,
 					'heading-order'  => 1,
+					'link-name'      => 1,
+					'button-name'    => 1,
+					'table-header'   => 1,
+					'duplicate-id'   => 1,
 				),
 				'sanitize_callback' => array( $this, 'sanitize_rules' ),
 			)
@@ -45,14 +39,6 @@ class Settings {
 		);
 
 		add_settings_field(
-			'a11y_shield_enforcement_level',
-			__( 'Enforcement Level', 'a11y-shield' ),
-			array( $this, 'render_field_enforcement_level' ),
-			'a11y-shield',
-			'a11y_shield_section_general'
-		);
-
-		add_settings_field(
 			'a11y_shield_rules',
 			__( 'Enabled Accessibility Rules', 'a11y-shield' ),
 			array( $this, 'render_field_rules' ),
@@ -62,34 +48,48 @@ class Settings {
 	}
 
 	/**
-	 * Sanitizes the enforcement level setting.
+	 * Sanitizes the enabled rules setting array.
 	 *
-	 * @param string $value Enforcement value.
-	 * @return string
-	 */
-	public function sanitize_enforcement_level( $value ) {
-		return in_array( $value, array( 'warning', 'lock' ), true ) ? $value : 'warning';
-	}
-
-	/**
-	 * Sanitizes the rules list setting.
-	 *
-	 * @param array $rules Rules map.
+	 * @param mixed $rules Input rules array.
 	 * @return array
 	 */
 	public function sanitize_rules( $rules ) {
-		if ( ! is_array( $rules ) ) {
-			return array(
-				'color-contrast' => 0,
-				'image-alt'      => 0,
-				'heading-order'  => 0,
-			);
-		}
-		return array(
-			'color-contrast' => isset( $rules['color-contrast'] ) && $rules['color-contrast'] ? 1 : 0,
-			'image-alt'      => isset( $rules['image-alt'] ) && $rules['image-alt'] ? 1 : 0,
-			'heading-order'  => isset( $rules['heading-order'] ) && $rules['heading-order'] ? 1 : 0,
+		$valid_rules = array(
+			'color-contrast',
+			'image-alt',
+			'heading-order',
+			'link-name',
+			'button-name',
+			'table-header',
+			'duplicate-id',
 		);
+		$sanitized   = array();
+		$rules_array = is_array( $rules ) ? $rules : array();
+
+		foreach ( $valid_rules as $rule ) {
+			$sanitized[ $rule ] = ( isset( $rules_array[ $rule ] ) && $rules_array[ $rule ] ) ? 1 : 0;
+		}
+
+		return $sanitized;
+	}
+
+	/**
+	 * Gets the merged settings rules map, ensuring defaults are used for any missing keys.
+	 *
+	 * @return array
+	 */
+	public static function get_rules() {
+		$defaults = array(
+			'color-contrast' => 1,
+			'image-alt'      => 1,
+			'heading-order'  => 1,
+			'link-name'      => 1,
+			'button-name'    => 1,
+			'table-header'   => 1,
+			'duplicate-id'   => 1,
+		);
+		$saved    = get_option( 'a11y_shield_rules', array() );
+		return array_merge( $defaults, is_array( $saved ) ? $saved : array() );
 	}
 
 	/**
@@ -99,37 +99,12 @@ class Settings {
 		echo '<p>' . esc_html__( 'Configure how the real-time accessibility auditor behaves when editing posts.', 'a11y-shield' ) . '</p>';
 	}
 
-	/**
-	 * Renders enforcement level field.
-	 */
-	public function render_field_enforcement_level() {
-		$value = get_option( 'a11y_shield_enforcement_level', 'warning' );
-		?>
-		<fieldset>
-			<label>
-				<input type="radio" name="a11y_shield_enforcement_level" value="warning" <?php checked( $value, 'warning' ); ?> />
-				<strong><?php esc_html_e( 'Soft Warning', 'a11y-shield' ); ?></strong> - <?php esc_html_e( 'Display warnings but do not block post publishing.', 'a11y-shield' ); ?>
-			</label><br/><br/>
-			<label>
-				<input type="radio" name="a11y_shield_enforcement_level" value="lock" <?php checked( $value, 'lock' ); ?> />
-				<strong><?php esc_html_e( 'Enforced Lock', 'a11y-shield' ); ?></strong> - <?php esc_html_e( 'Block post publishing completely until all accessibility issues are resolved.', 'a11y-shield' ); ?>
-			</label>
-		</fieldset>
-		<?php
-	}
 
 	/**
-	 * Renders rules selection fields.
+	 * Renders the accessibility rules checkboxes.
 	 */
 	public function render_field_rules() {
-		$rules = get_option(
-			'a11y_shield_rules',
-			array(
-				'color-contrast' => 1,
-				'image-alt'      => 1,
-				'heading-order'  => 1,
-			)
-		);
+		$rules = self::get_rules();
 		?>
 		<fieldset>
 			<label>
@@ -143,6 +118,22 @@ class Settings {
 			<label>
 				<input type="checkbox" name="a11y_shield_rules[heading-order]" value="1" <?php checked( ! empty( $rules['heading-order'] ) ); ?> />
 				<?php esc_html_e( 'Heading Order (Verify heading levels form a logical hierarchy, e.g. H2 before H3)', 'a11y-shield' ); ?>
+			</label><br/>
+			<label>
+				<input type="checkbox" name="a11y_shield_rules[link-name]" value="1" <?php checked( ! empty( $rules['link-name'] ) ); ?> />
+				<?php esc_html_e( 'Discernible Link Names (Verify links contain descriptive text or labels)', 'a11y-shield' ); ?>
+			</label><br/>
+			<label>
+				<input type="checkbox" name="a11y_shield_rules[button-name]" value="1" <?php checked( ! empty( $rules['button-name'] ) ); ?> />
+				<?php esc_html_e( 'Discernible Button Names (Verify buttons contain readable labels or icons have labels)', 'a11y-shield' ); ?>
+			</label><br/>
+			<label>
+				<input type="checkbox" name="a11y_shield_rules[table-header]" value="1" <?php checked( ! empty( $rules['table-header'] ) ); ?> />
+				<?php esc_html_e( 'Table Header Structure (Verify tables designate header cells for screen readers)', 'a11y-shield' ); ?>
+			</label><br/>
+			<label>
+				<input type="checkbox" name="a11y_shield_rules[duplicate-id]" value="1" <?php checked( ! empty( $rules['duplicate-id'] ) ); ?> />
+				<?php esc_html_e( 'Unique IDs (Verify elements on the page do not share duplicate ID attributes)', 'a11y-shield' ); ?>
 			</label>
 		</fieldset>
 		<?php

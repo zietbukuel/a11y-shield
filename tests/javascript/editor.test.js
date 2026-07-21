@@ -18,39 +18,42 @@ jest.mock('@wordpress/hooks', () => ({
 		}
 		return value;
 	},
-}));
+}), { virtual: true });
 
 // Mock WordPress external components/modules
 jest.mock('@wordpress/plugins', () => ({
 	registerPlugin: jest.fn(),
-}));
+}), { virtual: true });
 jest.mock('@wordpress/editor', () => ({
 	PluginDocumentSettingPanel: ({ children }) => children,
-}));
+}), { virtual: true });
 jest.mock('@wordpress/components', () => ({
 	PanelBody: ({ children }) => children,
 	CheckboxControl: () => null,
 	DateTimePicker: () => null,
 	ToggleControl: () => null,
-}));
+}), { virtual: true });
 jest.mock('@wordpress/data', () => ({
 	useSelect: jest.fn(),
 	useDispatch: () => ({
 		lockPostSaving: jest.fn(),
 		unlockPostSaving: jest.fn(),
+		createNotice: jest.fn(),
+		removeNotice: jest.fn(),
 	}),
-}));
+}), { virtual: true });
 jest.mock('@wordpress/element', () => ({
 	useState: (val) => [val, jest.fn()],
 	useEffect: jest.fn(),
 	Fragment: ({ children }) => children,
-}));
+}), { virtual: true });
 jest.mock('@wordpress/compose', () => ({
 	createHigherOrderComponent: (cb) => cb,
-}));
+}), { virtual: true });
 jest.mock('@wordpress/block-editor', () => ({
 	InspectorControls: ({ children }) => children,
-}));
+}), { virtual: true });
+jest.mock('@wordpress/api-fetch', () => jest.fn(), { virtual: true });
 jest.mock('axe-core', () => ({
 	run: jest.fn(),
 }));
@@ -61,11 +64,14 @@ jest.mock('../scss/editor.scss', () => ({}));
 // Mock editor environment data
 window.a11yShieldEditorData = {
 	supportedBlocks: [],
-	enforcementLevel: 'warning',
 	rules: {
 		'color-contrast': 1,
 		'image-alt': 1,
 		'heading-order': 1,
+		'link-name': 1,
+		'button-name': 1,
+		'table-header': 1,
+		'duplicate-id': 1,
 	},
 };
 

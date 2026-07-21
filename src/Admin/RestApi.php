@@ -22,6 +22,16 @@ class RestApi {
 				'permission_callback' => array( $this, 'check_permission' ),
 			)
 		);
+
+		register_rest_route(
+			'a11y-shield/v1',
+			'/render',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'render_content' ),
+				'permission_callback' => array( $this, 'check_permission' ),
+			)
+		);
 	}
 
 	/**
@@ -41,16 +51,25 @@ class RestApi {
 	public function get_settings() {
 		return new \WP_REST_Response(
 			array(
-				'enforcement_level' => get_option( 'a11y_shield_enforcement_level', 'warning' ),
-				'rules'             => get_option(
-					'a11y_shield_rules',
-					array(
-						'color-contrast' => 1,
-						'image-alt'      => 1,
-						'heading-order'  => 1,
-					)
-				),
-				'server_time'       => time(),
+				'rules'       => Settings::get_rules(),
+				'server_time' => time(),
+			),
+			200
+		);
+	}
+
+	/**
+	 * Callback rendering block content.
+	 *
+	 * @param \WP_REST_Request $request REST request object.
+	 * @return \WP_REST_Response
+	 */
+	public function render_content( $request ) {
+		$content = $request->get_param( 'content' );
+		$html    = do_blocks( (string) $content );
+		return new \WP_REST_Response(
+			array(
+				'html' => $html,
 			),
 			200
 		);
